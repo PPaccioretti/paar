@@ -1,5 +1,17 @@
 # paar (development version)
 
+* Fixed: `kmspc()` computed the spatial PCA results but discarded them unless
+  `all_results = TRUE`. With the default arguments `pca_results` came back
+  empty, even though `only_spca_results = TRUE` is meant to return precisely
+  those results. The spatial PCA summary and the loadings are now always
+  returned.
+* `kmspc()` also returns `scores`, the site coordinates on the retained
+  spatial components. These are the values the clustering step operates on and
+  were previously computed but not exposed.
+* New `spca_biplot()`, which draws a biplot of the spatial PCA from a
+  `kmspc()` result, optionally colouring the sites by one of the computed
+  classifications.
+
 # paar 1.0.2
 
 * Help pages were revised for clarity, consistency, and improved user guidance [#21](https://github.com/PPaccioretti/paar/issues/21)

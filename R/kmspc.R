@@ -67,8 +67,19 @@
 #'   \item{cluster}{\code{data.frame} with cluster assignments for each evaluated number of clusters}
 #'   \item{indices}{\code{data.frame} with clustering validity indices}
 #'   \item{summaryResults}{\code{data.frame} with clustering metrics (iterations, SSDW)}
-#'   \item{pca_results}{(optional) PCA and/or spatial PCA summaries depending on arguments}
+#'   \item{pca_results}{a list with the spatial PCA results, always present:
+#'     \code{spca_summary_results} (eigenvalues, spatial variance, explained
+#'     proportion and Moran index per axis), \code{eigenvectors_used}
+#'     (variable loadings on the retained axes) and \code{scores} (site
+#'     coordinates on the retained axes, the input of the clustering step).
+#'     If \code{only_spca_results = FALSE} it also contains
+#'     \code{pca_results} with the classical PCA summary, and if
+#'     \code{all_results = TRUE}, the complete \code{pca_results_all} and
+#'     \code{spca_results_all} objects.}
 #' }
+#'
+#' @seealso [spca_biplot()] to display `eigenvectors_used` and `scores`
+#'   together in a biplot.
 #'
 #' @export
 #' @example inst/examples/kmspc.R
@@ -221,22 +232,26 @@ kmspc <- function(
       unlist(propvaracum_ms)
     ))
 
-  spca_results <- list(
-    spca_summary_results = resultado_ms,
-    eigenvectors_used = ms$c1[, num_sPC, drop = FALSE]
-  )
-
-  if (all_results) {
-    spca_results <- append(spca_results, list(spca_results_all = ms))
-
-    pca_results <- append(pca_results, spca_results)
-  }
-
   data_clust <- ms$li[num_sPC]
 
   if (inherits(data_clust, "sf")) {
     data_clust <- sf::st_drop_geometry(data_clust)
   }
+
+  spca_results <- list(
+    spca_summary_results = resultado_ms,
+    eigenvectors_used = ms$c1[, num_sPC, drop = FALSE],
+    scores = data_clust
+  )
+
+  if (all_results) {
+    spca_results <- append(spca_results, list(spca_results_all = ms))
+  }
+
+  # The spatial PCA results are always returned: they are the output the
+  # `only_spca_results` argument refers to, and `scores` together with
+  # `eigenvectors_used` are what `spca_biplot()` needs.
+  pca_results <- append(pca_results, spca_results)
 
   my_results <- make_clasification(
     data_clust,
