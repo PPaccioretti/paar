@@ -1,0 +1,17 @@
+# Normalise line endings: LF in the repository, native on disk.
+# Without this, files edited on Windows show up as entirely rewritten and
+# diffs become unreadable.
+* text=auto eol=lf
+
+# Files git must not treat as text
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.pdf binary
+*.rda binary
+*.RData binary
+*.rds binary
+*.gpkg binary
+*.shp binary
+*.shx binary
+*.dbf binary
