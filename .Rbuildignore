@@ -11,3 +11,4 @@ extra/*
 ^pkgdown$
 ^CRAN-SUBMISSION$
 revdep
+^\.gitattributes$
