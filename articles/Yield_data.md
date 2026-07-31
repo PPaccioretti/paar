@@ -4,18 +4,19 @@ Usually, yield data comes with many noisy observations. This vignette
 will show how to preprocess yield data to remove both, spatial and
 global outliers. The protocol for error removal follows the protocol
 proposed by Vega et al. (2019). Functions from this package are used in
-FastMapping software (Paccioretti, Córdoba, and Balzarini 2020). For the
-tutorial we will use the `barley` dataset that comes with the `paar`
-package. The `barley` data contains barley grain yield which were
-obtained using calibrated commercial yield monitors, mounted on combines
-equipped with DGPS. The data is not a `sf` object format. We will
-convert it to an `sf` object first.
+FastMapping software (Paccioretti et al. 2020). For the tutorial we will
+use the `barley` dataset that comes with the `paar` package. The
+`barley` data contains barley grain yield which were obtained using
+calibrated commercial yield monitors, mounted on combines equipped with
+DGPS. The data is not a `sf` object format. We will convert it to an
+`sf` object first.
 
 First, we will load the `paar` package, the `sf` package for spatial
 data manipulation, `ggplot2` for plotting, and the `barley` dataset that
 comes with the `paar` package.
 
 ``` r
+
 library(paar)
 library(sf)
 #> Linking to GEOS 3.12.1, GDAL 3.8.4, PROJ 9.4.0; sf_use_s2() is TRUE
@@ -32,6 +33,7 @@ specifies the coordinate reference system. The `barley` dataset is in
 UTM zone 20S.
 
 ``` r
+
 barley_sf <- st_as_sf(barley, 
                       coords = c("X", "Y"),
                       crs = 32720)
@@ -43,6 +45,7 @@ visualize the yield data.
 - The `plot` function can be used to plot the data.
 
 ``` r
+
 plot(barley_sf["Yield"])
 ```
 
@@ -51,6 +54,7 @@ plot(barley_sf["Yield"])
 - The `ggplot2` package can be used to plot the data.
 
 ``` r
+
 ggplot(barley_sf) +
   geom_sf(aes(color = Yield)) +
   scale_color_viridis_c() +
@@ -64,6 +68,7 @@ Let’s see the yield values distribution.
 - The `hist` function can be used to plot the histogram.
 
 ``` r
+
 hist(barley_sf$Yield, main = 'Yield values distribution')
 ```
 
@@ -72,6 +77,7 @@ hist(barley_sf$Yield, main = 'Yield values distribution')
 - The `ggplot2` package can be used to plot the histogram.
 
 ``` r
+
 ggplot(barley_sf) +
   geom_histogram(aes(x = Yield)) +
   theme_minimal()
@@ -99,6 +105,7 @@ function if the package is installed, otherwise, the
 function is used.
 
 ``` r
+
 barley_clean_paar <-
   depurate(barley_sf, 
            y = 'Yield',
@@ -115,6 +122,7 @@ of each observation (`$condition`). If the condition is `NA` means that
 the observation was not removed.
 
 ``` r
+
 barley_clean_paar
 #> Depurated data has 5673 rows.
 #> The process removed 23% of original data.
@@ -142,6 +150,7 @@ considered outlier and the number of observations removed. The `summary`
 function returns a `data.frame` object.
 
 ``` r
+
 summary_table <- summary(barley_clean_paar)
 summary_table
 #>       normal point             border spatial outlier MP spatial outlier LM 
@@ -154,6 +163,7 @@ Filtered dataset can be extracted from the `paar` object using the
 `$depurated_data`
 
 ``` r
+
 barley_clean <- barley_clean_paar$depurated_data
 ```
 
@@ -162,6 +172,7 @@ Final Yield values distribution can be plotted.
 - The `plot` function can be used to plot yield values.
 
 ``` r
+
 plot(barley_clean["Yield"])
 ```
 
@@ -170,6 +181,7 @@ plot(barley_clean["Yield"])
 - The `ggplot2` package can be used to plot yield values.
 
 ``` r
+
 ggplot(barley_clean) +
   geom_sf(aes(color = Yield)) +
   scale_color_viridis_c() +
@@ -183,6 +195,7 @@ A comparison can be made between the original data and the cleaned data.
 - Original data
 
 ``` r
+
 ggplot(barley_sf) +
   geom_sf(aes(color = Yield)) +
   scale_color_viridis_c() +
@@ -194,6 +207,7 @@ ggplot(barley_sf) +
 - Cleaned data
 
 ``` r
+
 ggplot(barley_clean) +
   geom_sf(aes(color = Yield)) +
   scale_color_viridis_c() +
@@ -207,6 +221,7 @@ Also, the distribution of the yield values can be compared.
 - Original data
 
 ``` r
+
 ggplot(barley_sf, aes(x = Yield)) +
   geom_histogram()
 #> `stat_bin()` using `bins = 30`. Pick better value `binwidth`.
@@ -217,6 +232,7 @@ ggplot(barley_sf, aes(x = Yield)) +
 - Cleaned data
 
 ``` r
+
 ggplot(barley_clean, aes(x = Yield)) +
   geom_histogram()
 #> `stat_bin()` using `bins = 30`. Pick better value `binwidth`.
@@ -231,6 +247,7 @@ using the `cbind` function. The `paar` object must be used as first
 argument in the `cbind` function.
 
 ``` r
+
 barley_sf <- cbind(barley_clean_paar, barley_sf)
 ```
 
@@ -246,6 +263,7 @@ visualize the observations.
   observation.
 
 ``` r
+
 plot(barley_sf[,'condition'], col = as.numeric(as.factor(barley_sf$condition)))
 legend("topright", legend = levels(as.factor(barley_sf$condition)), fill = 1:4)
 ```
@@ -256,6 +274,7 @@ legend("topright", legend = levels(as.factor(barley_sf$condition)), fill = 1:4)
   observation.
 
 ``` r
+
 ggplot(barley_sf) +
   geom_sf(aes(color = condition)) +
   scale_fill_viridis_d() +

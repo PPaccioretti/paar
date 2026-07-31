@@ -118,7 +118,15 @@ A list with the following elements:
 
 - pca_results:
 
-  (optional) PCA and/or spatial PCA summaries depending on arguments
+  a list with the spatial PCA results, always present:
+  `spca_summary_results` (eigenvalues, spatial variance, explained
+  percentage of the total inertia, cumulative percentage and Moran index
+  per axis), `eigenvectors_used` (variable loadings on the retained
+  axes) and `scores` (site coordinates on the retained axes, the input
+  of the clustering step). If `only_spca_results = FALSE` it also
+  contains `pca_results` with the classical PCA summary, and if
+  `all_results = TRUE`, the complete `pca_results_all` and
+  `spca_results_all` objects.
 
 ## Details
 
@@ -138,6 +146,11 @@ number of clusters:
 - Partition entropy
 
 - Summary index (normalized combination)
+
+## See also
+
+\[spca_biplot()\] to display \`eigenvectors_used\` and \`scores\`
+together in a biplot.
 
 ## Examples
 

@@ -1,6 +1,7 @@
 # Zone delineation
 
 ``` r
+
 library(paar)
 library(sf)
 #> Linking to GEOS 3.12.1, GDAL 3.8.4, PROJ 9.4.0; sf_use_s2() is TRUE
@@ -29,6 +30,7 @@ yield. All variables have been interpolated to an unique grid and then
 merged in a single `data.frame`.
 
 ``` r
+
 data(wheat, package = 'paar')
 
 wheat_sf <- st_as_sf(wheat,
@@ -37,6 +39,7 @@ wheat_sf <- st_as_sf(wheat,
 ```
 
 ``` r
+
 plot(wheat_sf)
 ```
 
@@ -53,6 +56,7 @@ should explain. The `center` argument specifies if the data should be
 centered before the sPC process (default `TRUE`).
 
 ``` r
+
 # Run the kmspc function
 kmspc_results <- 
   kmspc(wheat_sf,
@@ -70,10 +74,10 @@ returns a `data.frame` with indices (`Xie Beni`,
 The `Summary Index` is a combination of the indices to obtain a measure
 of the information reported by each index. In this example, the optimum
 number of cluster is 2. For each index, lower the value better the
-clustering. More information can be found in Paccioretti, Córdoba, and
-Balzarini (2020).
+clustering. More information can be found in Paccioretti et al. (2020).
 
 ``` r
+
 kmspc_results$indices
 #>   Num. Cluster     Xie Beni Partition Coefficient Entropy of Partition
 #> 1            2 3.521080e-05             0.9611962           0.06490329
@@ -90,6 +94,7 @@ of the `kmspc` object. The `cluster` component is a `data.frame` with
 the cluster number assigned to each observation.
 
 ``` r
+
 head(kmspc_results$cluster)
 #>      Cluster_2 Cluster_3 Cluster_4
 #> [1,] "1"       "2"       "4"      
@@ -104,12 +109,14 @@ The clusters can be combined to the original data using the `cbind`
 function.
 
 ``` r
+
 wheat_clustered <- cbind(wheat_sf, kmspc_results$cluster)
 ```
 
 This cluster can be plotted with the `plot` function.
 
 ``` r
+
 plot(wheat_clustered[, "Cluster_2"])
 ```
 
@@ -118,6 +125,7 @@ plot(wheat_clustered[, "Cluster_2"])
 Also, ggplot can be used to plot the clusters.
 
 ``` r
+
 ggplot(wheat_clustered) +
   geom_sf(aes(color = Cluster_2)) +
   theme_minimal()

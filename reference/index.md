@@ -20,6 +20,8 @@
   : Print summarized paar object
 - [`spatial_t_test()`](https://ppaccioretti.github.io/paar/reference/spatial_t_test.md)
   : Modified t test
+- [`spca_biplot()`](https://ppaccioretti.github.io/paar/reference/spca_biplot.md)
+  : Biplot of a spatial PCA
 - [`summary(`*`<paar>`*`)`](https://ppaccioretti.github.io/paar/reference/summary.paar.md)
   : Summarizing paar objects
 - [`wheat`](https://ppaccioretti.github.io/paar/reference/wheat.md) :
