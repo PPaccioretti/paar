@@ -69,7 +69,8 @@
 #'   \item{summaryResults}{\code{data.frame} with clustering metrics (iterations, SSDW)}
 #'   \item{pca_results}{a list with the spatial PCA results, always present:
 #'     \code{spca_summary_results} (eigenvalues, spatial variance, explained
-#'     proportion and Moran index per axis), \code{eigenvectors_used}
+#'     percentage of the total inertia, cumulative percentage and Moran index
+#'     per axis), \code{eigenvectors_used}
 #'     (variable loadings on the retained axes) and \code{scores} (site
 #'     coordinates on the retained axes, the input of the clustering step).
 #'     If \code{only_spca_results = FALSE} it also contains
@@ -170,7 +171,9 @@ kmspc <- function(
 
   if (!only_spca_results) {
     autov_pca <- pca$eig
-    propvar_pca <- autov_pca / sum(autov_pca)
+    # Percentages, on the same scale as the spatial PCA table below, so that
+    # both summaries can be read side by side.
+    propvar_pca <- 100 * autov_pca / sum(autov_pca)
     propvaracum_pca <- cumsum(propvar_pca)
 
     my_pca <- lapply(pca$l1, spdep::moran.mc, lw, 999)
@@ -179,7 +182,7 @@ kmspc <- function(
 
     nfila_pca <- length(variables)
     eje_pca <- seq_len(nfila_pca)
-    resultado_pca = data.frame(
+    resultado_pca <- data.frame(
       eje_pca,
       autov_pca,
       propvar_pca,
@@ -187,7 +190,7 @@ kmspc <- function(
       my_pca
     )
     resultado_pca$eje_pca <- as.factor(resultado_pca$eje_pca)
-    names(resultado_pca) = c(
+    names(resultado_pca) <- c(
       "Axis",
       "Eigenvalue",
       "Prop",
@@ -201,8 +204,14 @@ kmspc <- function(
   invisible(utils::capture.output(resms <- summary(ms)))
   var_ms <- resms[, 2, drop = F]
   nfila_ms <- length(ms$eig)
-  propvar_ms <- var_ms / nfila_ms
-  propvaracum_ms <- cumsum(propvar_ms) * 100
+
+  # Both `Prop` and `Acum. Prop.` are expressed as percentages, on the same
+  # scale as the `explainedVariance` threshold. The denominator is the total
+  # inertia of the analysis, which equals the number of variables only when
+  # the data matrix has full rank.
+  total_inertia <- sum(pca$eig)
+  propvar_ms <- 100 * var_ms / total_inertia
+  propvaracum_ms <- cumsum(propvar_ms)
 
   eje_ms <- seq_len(nfila_ms)
   resultado_ms <-
@@ -370,7 +379,7 @@ summarize_indices <- function(indices, number_cluster) {
   }
 
   indicesresults <- data.frame(number_cluster, indices, IndN)
-  names(indicesresults) = c(
+  names(indicesresults) <- c(
     "Num. Cluster",
     "Xie Beni",
     # "Fukuyama Sugeno",
@@ -674,6 +683,7 @@ multispati <-
 
 
 #' @noRd
+#' @exportS3Method
 summary.multispati <- function(object, ...) {
   norm.w <- function(X, w) {
     f2 <- function(v) {
@@ -746,6 +756,7 @@ summary.multispati <- function(object, ...) {
 
 
 #' @noRd
+#' @exportS3Method
 print.multispati <- function(x, ...) {
   # cat("Multispati object \n")
   # cat("class: ")

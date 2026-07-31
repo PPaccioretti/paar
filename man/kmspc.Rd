@@ -63,7 +63,16 @@ A list with the following elements:
   \item{cluster}{\code{data.frame} with cluster assignments for each evaluated number of clusters}
   \item{indices}{\code{data.frame} with clustering validity indices}
   \item{summaryResults}{\code{data.frame} with clustering metrics (iterations, SSDW)}
-  \item{pca_results}{(optional) PCA and/or spatial PCA summaries depending on arguments}
+  \item{pca_results}{a list with the spatial PCA results, always present:
+    \code{spca_summary_results} (eigenvalues, spatial variance, explained
+    percentage of the total inertia, cumulative percentage and Moran index
+    per axis), \code{eigenvectors_used}
+    (variable loadings on the retained axes) and \code{scores} (site
+    coordinates on the retained axes, the input of the clustering step).
+    If \code{only_spca_results = FALSE} it also contains
+    \code{pca_results} with the classical PCA summary, and if
+    \code{all_results = TRUE}, the complete \code{pca_results_all} and
+    \code{spca_results_all} objects.}
 }
 }
 \description{
@@ -115,4 +124,8 @@ wheat_clustered <- cbind(wheat_sf, kmspc_results$cluster)
 
 # Plot the results
 plot(wheat_clustered[, "Cluster_2"])
+}
+\seealso{
+[spca_biplot()] to display `eigenvectors_used` and `scores`
+  together in a biplot.
 }
