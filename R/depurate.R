@@ -256,6 +256,35 @@ remove_border <- function(x, crs = NULL, buffer, poly_border = NULL) {
       )
     }
 
+    if (sf::st_crs(x) != sf::st_crs(poly_border)) {
+      stop(
+        "'x' and 'poly_border' must have the same CRS",
+        call. = FALSE
+      )
+    }
+
+    bbox_x <- sf::st_bbox(x)
+    bbox_poly <- sf::st_bbox(poly_border)
+
+    if (anyNA(as.numeric(bbox_x)) || anyNA(as.numeric(bbox_poly))) {
+      stop(
+        "'x' and 'poly_border' must have non-empty geometries",
+        call. = FALSE
+      )
+    }
+
+    bbox_overlap <- bbox_x[["xmin"]] <= bbox_poly[["xmax"]] &&
+      bbox_x[["xmax"]] >= bbox_poly[["xmin"]] &&
+      bbox_x[["ymin"]] <= bbox_poly[["ymax"]] &&
+      bbox_x[["ymax"]] >= bbox_poly[["ymin"]]
+
+    if (!bbox_overlap) {
+      stop(
+        "Bounding boxes of 'x' and 'poly_border' do not overlap",
+        call. = FALSE
+      )
+    }
+
     mapa_hull <- poly_border
   }
 
