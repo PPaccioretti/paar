@@ -65,6 +65,11 @@
 #' A list with the following elements:
 #' \describe{
 #'   \item{cluster}{\code{data.frame} with cluster assignments for each evaluated number of clusters}
+#'   \item{membership}{named \code{list}, one element for each column of
+#'   \code{cluster}. Each element is a \code{matrix} with one row per row of
+#'   \code{data} and one column per cluster, holding the degree of membership
+#'   (between 0 and 1, each row adds up to 1). Rows with missing values are
+#'   \code{NA}}
 #'   \item{indices}{\code{data.frame} with clustering validity indices}
 #'   \item{summaryResults}{\code{data.frame} with clustering metrics (iterations, SSDW)}
 #'   \item{pca_results}{a list with the spatial PCA results, always present:
@@ -279,6 +284,11 @@ kmspc <- function(
   # Return cluster as character
   cluster_na <- apply(cluster_na, 2, as.character)
   my_results$cluster <- cluster_na
+  my_results$membership <- lapply(
+    my_results$membership,
+    expand_membership,
+    complete_rows = !myNArows
+  )
   my_results$pca_results <- pca_results
   my_results
 }
@@ -435,12 +445,29 @@ make_clasification <- function(data, number_cluster, fuzzyness, distance) {
     summarize_clusters_metrics(clasifications, number_cluster)
   FinalCluster <-
     summarize_clusters(clasifications, number_cluster)
+  membership <- lapply(clasifications, '[[', "membership")
+  names(membership) <- names(FinalCluster)
 
   list(
     "summaryResults" = clasifResults,
     "indices" = indices,
-    "cluster" = FinalCluster
+    "cluster" = FinalCluster,
+    "membership" = membership
   )
+}
+
+
+#' Reinsert the rows removed because of missing values, as NA
+#' @noRd
+expand_membership <- function(membership, complete_rows) {
+  res <- matrix(
+    NA_real_,
+    nrow = length(complete_rows),
+    ncol = ncol(membership),
+    dimnames = list(NULL, colnames(membership))
+  )
+  res[complete_rows, ] <- membership
+  res
 }
 
 

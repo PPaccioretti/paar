@@ -32,6 +32,11 @@ A list with:
 \describe{
   \item{cluster}{\code{data.frame} with cluster assignments for each
   evaluated number of clusters}
+  \item{membership}{named \code{list}, one element for each column of
+  \code{cluster}. Each element is a \code{matrix} with one row per row of
+  \code{data} and one column per cluster, holding the degree of membership
+  (between 0 and 1, each row adds up to 1). Rows with missing values are
+  \code{NA}}
   \item{indices}{\code{data.frame} with clustering validity indices}
   \item{summaryResults}{\code{data.frame} with clustering metrics}
 }
