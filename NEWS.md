@@ -20,6 +20,11 @@
 * `kmspc()` also returns `scores`, the site coordinates on the retained
   spatial components. These are the values the clustering step operates on and
   were previously computed but not exposed.
+* `kmspc()` and `fuzzy_k_means()` also return `membership`, the degree of
+  membership of each site to each cluster, for every evaluated number of
+  clusters. It was computed by the clustering step but not exposed. It tells
+  the sites that are typical of a cluster from those in a transition between
+  clusters.
 * New `spca_biplot()`, which draws a biplot of the spatial PCA from a
   `kmspc()` result, optionally colouring the sites by one of the computed
   classifications.
